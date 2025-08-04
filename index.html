@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Student Guide: Computer Education</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Playful Learning -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive study tool for students, structured around three core lesson topics: Formatting, Lists, and AI. A simple, card-based navigation allows students to jump directly to the topic they want to review. This non-linear, modular approach is more engaging for self-paced learning than a simple document. Each module provides hands-on interaction (a formatting playground, list-building simulation, and flippable AI cards) to turn passive reading into active exploration, which is more effective for reinforcing concepts for this age group. -->
+    <!-- Visualization & Content Choices: Report Info: Student Reference Guide -> Goal: Reinforce lesson concepts interactively -> Viz/Presentation Method: 1) Formatting: A "live" text sample with button controls. 2) Lists: Side-by-side examples with buttons to add new items. 3) AI: Flippable cards with icons. Interaction: 1) Clicking buttons changes text style. 2) Clicking 'Add' appends items to lists. 3) Clicking cards reveals information. Justification: These interactive widgets provide immediate visual feedback, making abstract concepts concrete and memorable. This hands-on approach is superior to static text for kinesthetic learning and engagement. Library/Method: Vanilla JS for all interactivity. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        h1, h2, h3 { font-family: 'Baloo 2', cursive; }
+        .nav-card { transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+        .nav-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .playground-text { transition: all 0.3s ease-in-out; }
+        .control-btn { transition: background-color 0.2s; }
+        .ai-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .ai-card.flipped .ai-card-inner { transform: rotateY(180deg); }
+        .ai-card-front, .ai-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1rem; border-radius: 0.75rem; }
+        .ai-card-back { transform: rotateY(180deg); }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-indigo-600">Lesson Reference Guide</h1>
+            <p class="text-lg text-gray-600 mt-2">Hello, students! Click on a topic to start learning.</p>
+        </header>
+
+        <nav id="nav-menu" class="grid md:grid-cols-3 gap-6 mb-8">
+            <div data-target="formatting" class="nav-card cursor-pointer bg-white p-6 rounded-xl shadow-md text-center border-t-4 border-blue-500">
+                <div class="text-5xl mb-3">🎨</div>
+                <h2 class="text-2xl font-bold text-blue-800">Formatting Text</h2>
+                <p class="text-gray-500">Change how your text looks!</p>
+            </div>
+            <div data-target="lists" class="nav-card cursor-pointer bg-white p-6 rounded-xl shadow-md text-center border-t-4 border-green-500">
+                <div class="text-5xl mb-3">📋</div>
+                <h2 class="text-2xl font-bold text-green-800">Creating Lists</h2>
+                <p class="text-gray-500">Organize your information.</p>
+            </div>
+            <div data-target="ai" class="nav-card cursor-pointer bg-white p-6 rounded-xl shadow-md text-center border-t-4 border-purple-500">
+                <div class="text-5xl mb-3">🤖</div>
+                <h2 class="text-2xl font-bold text-purple-800">Understanding AI</h2>
+                <p class="text-gray-500">Meet your smart helpers.</p>
+            </div>
+        </nav>
+
+        <main id="main-content">
+            <button id="back-btn" class="hidden mb-4 bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700">← Back to Topics</button>
+
+            <section id="formatting" class="content-section bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-blue-800 mb-4">1. Formatting Your Text</h2>
+                <p class="mb-6 text-gray-600">This is called **formatting**. It helps make your work look organized and interesting. Try the buttons below to see what happens!</p>
+                
+                <div class="bg-blue-50 p-6 rounded-lg border-2 border-dashed border-blue-200 text-center">
+                    <p id="playground-text" class="playground-text text-2xl md:text-3xl font-semibold" style="font-family: Arial, sans-serif;">This is my sample text.</p>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                    <button data-action="font" class="control-btn bg-blue-500 text-white p-3 rounded-lg shadow-md hover:bg-blue-600">Change Font</button>
+                    <button data-action="size" class="control-btn bg-blue-500 text-white p-3 rounded-lg shadow-md hover:bg-blue-600">Change Size</button>
+                    <button data-action="color" class="control-btn bg-blue-500 text-white p-3 rounded-lg shadow-md hover:bg-blue-600">Change Color</button>
+                    <button data-action="align" class="control-btn bg-blue-500 text-white p-3 rounded-lg shadow-md hover:bg-blue-600">Change Alignment</button>
+                </div>
+            </section>
+
+            <section id="lists" class="content-section bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-green-800 mb-4">2. Creating Lists</h2>
+                <p class="mb-6 text-gray-600">Lists help you organize information clearly. There are two main types. Try adding items to each list!</p>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-xl font-bold text-green-700 mb-2">Bulleted Lists</h3>
+                        <p class="text-sm text-gray-500 mb-3">For items in **no specific order**.</p>
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200 min-h-[150px]">
+                            <ul id="bullet-list" class="list-disc list-inside space-y-1">
+                                <li>My favorite Filipino foods</li>
+                                <li>My classmates</li>
+                            </ul>
+                        </div>
+                        <button id="add-bullet" class="mt-3 w-full control-btn bg-green-500 text-white p-2 rounded-lg shadow-md hover:bg-green-600">Add Example Item</button>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-green-700 mb-2">Numbered Lists</h3>
+                        <p class="text-sm text-gray-500 mb-3">For steps that **must be in order**.</p>
+                         <div class="bg-green-50 p-4 rounded-lg border border-green-200 min-h-[150px]">
+                            <ol id="number-list" class="list-decimal list-inside space-y-1">
+                                <li>A recipe for a dish</li>
+                                <li>Steps to get ready for school</li>
+                            </ol>
+                        </div>
+                        <button id="add-number" class="mt-3 w-full control-btn bg-green-500 text-white p-2 rounded-lg shadow-md hover:bg-green-600">Add Example Item</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ai" class="content-section bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-3xl font-bold text-purple-800 mb-4">3. Understanding Artificial Intelligence (AI)</h2>
+                <p class="mb-6 text-gray-600">**AI** is when a computer can "think" and "learn" to help us. It's all around you! Click on the cards to flip them over and learn more.</p>
+                <div class="grid sm:grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="ai-card h-64 cursor-pointer" style="perspective: 1000px;">
+                        <div class="ai-card-inner">
+                            <div class="ai-card-front bg-purple-100 border-2 border-purple-200">
+                                <div class="text-6xl">🗣️</div>
+                                <h3 class="text-2xl font-bold mt-4 text-purple-900">Voice Assistants</h3>
+                            </div>
+                            <div class="ai-card-back bg-purple-600 text-white">
+                                <p>Like Siri or Google Assistant. They understand your voice to play music, set timers, or search the internet.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-card h-64 cursor-pointer" style="perspective: 1000px;">
+                        <div class="ai-card-inner">
+                            <div class="ai-card-front bg-purple-100 border-2 border-purple-200">
+                                <div class="text-6xl">🎬</div>
+                                <h3 class="text-2xl font-bold mt-4 text-purple-900">Recommendation Systems</h3>
+                            </div>
+                            <div class="ai-card-back bg-purple-600 text-white">
+                                <p>Netflix or YouTube suggest videos they think you'll like. That's AI learning from what you watch!</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ai-card h-64 cursor-pointer" style="perspective: 1000px;">
+                        <div class="ai-card-inner">
+                            <div class="ai-card-front bg-purple-100 border-2 border-purple-200">
+                                <div class="text-6xl">🛡️</div>
+                                <h3 class="text-2xl font-bold mt-4 text-purple-900">Spam Filters</h3>
+                            </div>
+                            <div class="ai-card-back bg-purple-600 text-white">
+                                <p>AI in your email that automatically moves junk mail to a spam folder to keep your inbox clean.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navMenu = document.getElementById('nav-menu');
+            const mainContent = document.getElementById('main-content');
+            const navCards = document.querySelectorAll('.nav-card');
+            const contentSections = document.querySelectorAll('.content-section');
+            const backBtn = document.getElementById('back-btn');
+
+            function showSection(targetId) {
+                navMenu.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                backBtn.classList.remove('hidden');
+                contentSections.forEach(section => {
+                    section.classList.toggle('active', section.id === targetId);
+                });
+            }
+
+            function showNavMenu() {
+                navMenu.classList.remove('hidden');
+                mainContent.classList.add('hidden');
+                backBtn.classList.add('hidden');
+                contentSections.forEach(section => section.classList.remove('active'));
+            }
+
+            navCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    showSection(card.dataset.target);
+                });
+            });
+
+            backBtn.addEventListener('click', showNavMenu);
+            
+            mainContent.classList.add('hidden');
+
+            // Formatting Playground Logic
+            const playgroundText = document.getElementById('playground-text');
+            const formatButtons = document.querySelectorAll('#formatting .control-btn');
+            let fontIndex = 0;
+            const fonts = ['Arial, sans-serif', '"Comic Sans MS", cursive', '"Courier New", monospace'];
+            let sizeIndex = 0;
+            const sizes = ['1.5rem', '2rem', '2.5rem'];
+            let colorIndex = 0;
+            const colors = ['#1f2937', '#ef4444', '#22c55e', '#3b82f6'];
+            let alignIndex = 0;
+            const alignments = ['center', 'left', 'right'];
+
+            formatButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const action = button.dataset.action;
+                    if (action === 'font') {
+                        fontIndex = (fontIndex + 1) % fonts.length;
+                        playgroundText.style.fontFamily = fonts[fontIndex];
+                    } else if (action === 'size') {
+                        sizeIndex = (sizeIndex + 1) % sizes.length;
+                        playgroundText.style.fontSize = sizes[sizeIndex];
+                    } else if (action === 'color') {
+                        colorIndex = (colorIndex + 1) % colors.length;
+                        playgroundText.style.color = colors[colorIndex];
+                    } else if (action === 'align') {
+                        alignIndex = (alignIndex + 1) % alignments.length;
+                        playgroundText.parentElement.style.textAlign = alignments[alignIndex];
+                    }
+                });
+            });
+
+            // Lists Logic
+            const addBulletBtn = document.getElementById('add-bullet');
+            const addNumberBtn = document.getElementById('add-number');
+            const bulletList = document.getElementById('bullet-list');
+            const numberList = document.getElementById('number-list');
+            const bulletExamples = ["My Hobbies", "Favorite Subjects", "Dream Destinations"];
+            const numberExamples = ["Steps to cook rice", "How to tie shoelaces", "Order of planets"];
+
+            addBulletBtn.addEventListener('click', () => {
+                if (bulletList.children.length < 5) {
+                    const newItem = document.createElement('li');
+                    newItem.textContent = bulletExamples[bulletList.children.length - 2] || "Another item";
+                    bulletList.appendChild(newItem);
+                }
+            });
+
+            addNumberBtn.addEventListener('click', () => {
+                if (numberList.children.length < 5) {
+                    const newItem = document.createElement('li');
+                    newItem.textContent = numberExamples[numberList.children.length - 2] || "Another step";
+                    numberList.appendChild(newItem);
+                }
+            });
+
+            // AI Card Flip Logic
+            const aiCards = document.querySelectorAll('.ai-card');
+            aiCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('flipped');
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
